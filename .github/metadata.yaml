@@ -1,0 +1,12 @@
+# .github/metadata.yaml
+description: "Swift implementation of FIPS 186-5: Digital Signature Standard, ECDSA signature verification over P-256."
+topics:
+  - standards
+  - fips
+  - fips-186-5
+  - ecdsa
+  - cryptography
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: standards
