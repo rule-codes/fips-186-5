@@ -52,7 +52,7 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus {
         var t5: UInt64 = 0
         var carry: UInt64 = 0
         var overflow = false
-        for index in 0..<4 {
+        (0..<4).forEach { index in
             let word = b[index]
             (carry, t0) = Limbs.multiplyAdd(a.l0, word, t0, 0)
             (carry, t1) = Limbs.multiplyAdd(a.l1, word, t1, carry)

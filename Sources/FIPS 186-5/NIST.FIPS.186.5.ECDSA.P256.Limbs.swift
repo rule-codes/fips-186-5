@@ -67,7 +67,7 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
         func adding(_ other: Limbs) -> (sum: Limbs, carry: Bool) {
             var sum = Limbs.zero
             var carry = false
-            for index in 0..<4 {
+            (0..<4).forEach { index in
                 let (partial, first) = self[index].addingReportingOverflow(other[index])
                 let (total, second) = partial.addingReportingOverflow(carry ? 1 : 0)
                 sum[index] = total
@@ -80,7 +80,7 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
         func subtracting(_ other: Limbs) -> (difference: Limbs, borrow: Bool) {
             var difference = Limbs.zero
             var borrow = false
-            for index in 0..<4 {
+            (0..<4).forEach { index in
                 let (partial, first) = self[index].subtractingReportingOverflow(other[index])
                 let (total, second) = partial.subtractingReportingOverflow(borrow ? 1 : 0)
                 difference[index] = total
