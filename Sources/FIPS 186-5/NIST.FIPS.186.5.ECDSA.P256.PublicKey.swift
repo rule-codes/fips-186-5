@@ -38,13 +38,13 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
             guard bytes.count == 65, bytes[0] == 0x04 else { throw .encoding }
             try self.init(x: Array(bytes[1..<33]), y: Array(bytes[33..<65]))
         }
-
-        /// 0x04, then `x`, then `y`.
-        public var uncompressed: [UInt8] { [0x04] + x + y }
     }
 }
 
 extension NIST.FIPS.`186`.`5`.ECDSA.P256.PublicKey {
+
+    /// 0x04, then `x`, then `y`.
+    public var uncompressed: [UInt8] { [0x04] + x + y }
 
     /// Whether `signature` signs `message` under this key, with SHA-256 as the hash (section 6.4.2).
     public func isValidSignature(_ signature: NIST.FIPS.`186`.`5`.ECDSA.P256.Signature, for message: [UInt8]) -> Bool {
@@ -56,16 +56,14 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.PublicKey {
     ///
     /// `e` is the leftmost 256 bits of `digest`; a shorter digest is taken whole.
     public func isValidSignature(_ signature: NIST.FIPS.`186`.`5`.ECDSA.P256.Signature, digest: [UInt8]) -> Bool {
-        typealias Limbs = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs
-        typealias Point = NIST.FIPS.`186`.`5`.ECDSA.P256.Point
         let order = NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus.order
 
-        let r = Limbs(bigEndian: signature.r)
-        let s = Limbs(bigEndian: signature.s)
+        let r = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(bigEndian: signature.r)
+        let s = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(bigEndian: signature.s)
         guard !r.isZero, !s.isZero, r.isLess(than: order.m), s.isLess(than: order.m) else { return false }
 
         let leftmost = Array(digest.prefix(32))
-        var e = Limbs(bigEndian: [UInt8](repeating: 0, count: 32 - leftmost.count) + leftmost)
+        var e = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(bigEndian: [UInt8](repeating: 0, count: 32 - leftmost.count) + leftmost)
         if !e.isLess(than: order.m) {
             e = e.subtracting(order.m).difference
         }
@@ -74,10 +72,10 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.PublicKey {
         let u1 = order.multiply(e, w)
         let u2 = order.multiply(r, w)
 
-        let g = Point.generator
+        let g = NIST.FIPS.`186`.`5`.ECDSA.P256.Point.generator
         let q = point
         let gq = g.adding(q)
-        var sum = Point.infinity
+        var sum = NIST.FIPS.`186`.`5`.ECDSA.P256.Point.infinity
         for index in stride(from: 255, through: 0, by: -1) {
             sum = sum.doubled()
             switch (u1.bit(index), u2.bit(index)) {

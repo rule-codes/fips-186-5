@@ -26,14 +26,17 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
             self.r = Array(bytes[0..<32])
             self.s = Array(bytes[32..<64])
         }
+    }
+}
 
-        /// `r || s`.
-        public var rawRepresentation: [UInt8] { r + s }
+extension NIST.FIPS.`186`.`5`.ECDSA.P256.Signature {
 
-        private static func component(_ bytes: [UInt8]) throws(NIST.FIPS.`186`.`5`.ECDSA.P256.Error) -> [UInt8] {
-            let significant = bytes.drop { $0 == 0 }
-            guard significant.count <= 32 else { throw .signatureLength(significant.count) }
-            return [UInt8](repeating: 0, count: 32 - significant.count) + significant
-        }
+    /// `r || s`.
+    public var rawRepresentation: [UInt8] { r + s }
+
+    private static func component(_ bytes: [UInt8]) throws(NIST.FIPS.`186`.`5`.ECDSA.P256.Error) -> [UInt8] {
+        let significant = bytes.drop { $0 == 0 }
+        guard significant.count <= 32 else { throw .signatureLength(significant.count) }
+        return [UInt8](repeating: 0, count: 32 - significant.count) + significant
     }
 }

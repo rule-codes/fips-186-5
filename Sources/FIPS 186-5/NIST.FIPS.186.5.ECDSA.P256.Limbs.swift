@@ -14,8 +14,6 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
             self.l3 = l3
         }
 
-        static let zero = Limbs(0, 0, 0, 0)
-
         /// The integer whose 32 big-endian bytes are `bytes`.
         init(bigEndian bytes: [UInt8]) {
             precondition(bytes.count == 32)
@@ -28,66 +26,71 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
             }
             self.init(word(0), word(1), word(2), word(3))
         }
+    }
+}
 
-        subscript(index: Int) -> UInt64 {
-            get {
-                switch index {
-                case 0: l0
-                case 1: l1
-                case 2: l2
-                default: l3
-                }
-            }
-            set {
-                switch index {
-                case 0: l0 = newValue
-                case 1: l1 = newValue
-                case 2: l2 = newValue
-                default: l3 = newValue
-                }
+extension NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
+
+    static let zero = Self(0, 0, 0, 0)
+
+    subscript(index: Int) -> UInt64 {
+        get {
+            switch index {
+            case 0: l0
+            case 1: l1
+            case 2: l2
+            default: l3
             }
         }
-
-        var isZero: Bool { l0 | l1 | l2 | l3 == 0 }
-
-        /// Bit `index`, counted from the least significant.
-        func bit(_ index: Int) -> Bool {
-            self[index / 64] >> UInt64(index % 64) & 1 == 1
-        }
-
-        /// Whether `self` is less than `other`.
-        func isLess(than other: Limbs) -> Bool {
-            for index in stride(from: 3, through: 0, by: -1) where self[index] != other[index] {
-                return self[index] < other[index]
+        set {
+            switch index {
+            case 0: l0 = newValue
+            case 1: l1 = newValue
+            case 2: l2 = newValue
+            default: l3 = newValue
             }
-            return false
         }
+    }
 
-        /// `self + other` modulo 2^256, and whether it carried out.
-        func adding(_ other: Limbs) -> (sum: Limbs, carry: Bool) {
-            var sum = Limbs.zero
-            var carry = false
-            (0..<4).forEach { index in
-                let (partial, first) = self[index].addingReportingOverflow(other[index])
-                let (total, second) = partial.addingReportingOverflow(carry ? 1 : 0)
-                sum[index] = total
-                carry = first || second
-            }
-            return (sum, carry)
-        }
+    var isZero: Bool { l0 | l1 | l2 | l3 == 0 }
 
-        /// `self - other` modulo 2^256, and whether it borrowed.
-        func subtracting(_ other: Limbs) -> (difference: Limbs, borrow: Bool) {
-            var difference = Limbs.zero
-            var borrow = false
-            (0..<4).forEach { index in
-                let (partial, first) = self[index].subtractingReportingOverflow(other[index])
-                let (total, second) = partial.subtractingReportingOverflow(borrow ? 1 : 0)
-                difference[index] = total
-                borrow = first || second
-            }
-            return (difference, borrow)
+    /// Bit `index`, counted from the least significant.
+    func bit(_ index: Int) -> Bool {
+        self[index / 64] >> UInt64(index % 64) & 1 == 1
+    }
+
+    /// Whether `self` is less than `other`.
+    func isLess(than other: Self) -> Bool {
+        for index in stride(from: 3, through: 0, by: -1) where self[index] != other[index] {
+            return self[index] < other[index]
         }
+        return false
+    }
+
+    /// `self + other` modulo 2^256, and whether it carried out.
+    func adding(_ other: Self) -> (sum: Self, carry: Bool) {
+        var sum = Self.zero
+        var carry = false
+        (0..<4).forEach { index in
+            let (partial, first) = self[index].addingReportingOverflow(other[index])
+            let (total, second) = partial.addingReportingOverflow(carry ? 1 : 0)
+            sum[index] = total
+            carry = first || second
+        }
+        return (sum, carry)
+    }
+
+    /// `self - other` modulo 2^256, and whether it borrowed.
+    func subtracting(_ other: Self) -> (difference: Self, borrow: Bool) {
+        var difference = Self.zero
+        var borrow = false
+        (0..<4).forEach { index in
+            let (partial, first) = self[index].subtractingReportingOverflow(other[index])
+            let (total, second) = partial.subtractingReportingOverflow(borrow ? 1 : 0)
+            difference[index] = total
+            borrow = first || second
+        }
+        return (difference, borrow)
     }
 }
 
